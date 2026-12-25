@@ -80,6 +80,28 @@ def test_empty_sample_matches_asm():
     assert relative_error(out.u[-1, ..., 1:], expected.u[..., 1:]) < 1e-3
 
 
+def test_oblique_plane_wave():
+    # The z component follows from the other components, also when it is not given.
+    dx, num_y = 0.1, 40
+    k = 2 * jnp.pi
+    k_y = 2 * k / (num_y * dx)  # periodic in y
+    k_z = jnp.sqrt(k**2 - k_y**2)
+    field = cf.plane_wave(
+        (num_y, 1),
+        dx,
+        1.0,
+        power=None,
+        amplitude=Y_POLARIZED,
+        kykx=(k_y, 0.0),
+        scalar=False,
+    )
+    sample = add_absorbing_bc(EmptySample((16, num_y, 1), dx), axis=0, thickness=1.0)
+    out = solve(sample, field)
+    phase = jnp.exp(1j * k_z * dx * jnp.arange(16))[:, None, None]
+    assert jnp.allclose(out.u[..., 1], phase * field.u[..., 1], atol=1e-4)
+    assert jnp.allclose(out.u[..., 0], -k_y / k_z * out.u[..., 1], atol=1e-4)
+
+
 @pytest.mark.parametrize("use_bicgstab", [False, True])
 def test_current_sheet(use_bicgstab):
     # A sheet with surface current K radiates plane waves with E = -mu_0 * c * K / 2
