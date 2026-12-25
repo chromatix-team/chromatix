@@ -37,6 +37,7 @@ nav:
     - Pollen grain phantom data generator: examples/pollen.ipynb
     - Filaments phantom data generator: examples/filaments.ipynb
     - Modified Born Series: examples/modified_born.ipynb
+    - Inverse design with the Modified Born Series: examples/modified_born_inverse_design.ipynb
 
 theme:
   logo: media/logo_symbol_white.png
