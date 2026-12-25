@@ -320,7 +320,7 @@ def test_invalid_input():
     with pytest.raises(ValueError, match="does not match"):
         solve(sample, Source(jnp.zeros((3, 24, 20, 1)), 1.0))
     with pytest.raises(Exception, match="same sampling"):
-        solve(sample, plane_wave((20, 1), 0.2, X_POLARIZED))
+        jax.block_until_ready(solve(sample, plane_wave((20, 1), 0.2, X_POLARIZED)))
 
 
 @pytest.mark.parametrize("use_bicgstab", [False, True])
@@ -328,6 +328,7 @@ def test_not_converged(use_bicgstab):
     sample, field = scatterer(), plane_wave((20, 1), 0.1, X_POLARIZED)
     kwargs = {"maxiter": 2, "tol": 1e-6, "use_bicgstab": use_bicgstab}
     with pytest.raises(Exception):
-        solve(sample, field, **kwargs)
+        # The error is only raised when the result is ready on a GPU.
+        jax.block_until_ready(solve(sample, field, **kwargs))
     out = solve(sample, field, throw=False, **kwargs)
     assert jnp.all(jnp.isfinite(out.u))
